@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Egg Fertility Detector{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f4ff',
+                            500: '#667eea',
+                            600: '#5a67d8',
+                            700: '#4c51bf'
+                        },
+                        fertile: {
+                            bg: '#d4edda',
+                            text: '#155724',
+                            border: '#c3e6cb'
+                        },
+                        notfertile: {
+                            bg: '#f8d7da', 
+                            text: '#721c24',
+                            border: '#f5c6cb'
+                        },
+                        processing: {
+                            bg: '#fff3cd',
+                            text: '#856404', 
+                            border: '#ffeaa7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-white">
+    <!-- Navigation (only show when authenticated) -->
+    {% if user.is_authenticated %}
+    <nav class="bg-gray-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'detection:home' %}" class="flex items-center space-x-2 text-xl font-bold">
+                        <i class="fas fa-egg text-teal-400"></i>
+                        <span>Egg Fertility Detector</span>
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="flex items-center space-x-4">
+                        <a href="{% url 'detection:home' %}" class="flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium {% if request.resolver_match.url_name == 'home' %}text-teal-400{% else %}hover:bg-gray-700 transition duration-150{% endif %}">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                        <a href="{% url 'detection:history' %}" class="flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium {% if request.resolver_match.url_name == 'history' %}text-teal-400{% else %}hover:bg-gray-700 transition duration-150{% endif %}">
+                            <i class="fas fa-history"></i>
+                            <span>History</span>
+                        </a>
+                        
+                        <div class="relative">
+                            <button id="userMenuButton" class="flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700 transition duration-150">
+                                <i class="fas fa-user-circle"></i>
+                                <span>{{ user.username }}</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <a href="{% url 'detection:logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:text-teal-400 transition-colors">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="bg-gray-800 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+                <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-gray-700">
+                <a href="{% url 'detection:home' %}" class="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium hover:bg-gray-600">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="{% url 'detection:history' %}" class="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium hover:bg-gray-600">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                </a>
+                
+                <div class="border-t border-gray-600 mt-2 pt-2">
+                    <div class="px-3 py-2 text-sm text-gray-300">
+                        <i class="fas fa-user-circle mr-2"></i>{{ user.username }}
+                    </div>
+                    <a href="{% url 'detection:logout' %}" class="flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium hover:bg-gray-600">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Messages (Fixed Position - Won't Push Content) -->
+    {% if messages %}
+        <div class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
+            {% for message in messages %}
+                <div class="rounded-lg p-4 mb-3 shadow-2xl backdrop-blur-sm {% if message.tags == 'success' %}bg-green-100 border-2 border-green-400 text-green-800{% elif message.tags == 'error' %}bg-red-100 border-2 border-red-400 text-red-800{% elif message.tags == 'warning' %}bg-yellow-100 border-2 border-yellow-400 text-yellow-800{% else %}bg-blue-100 border-2 border-blue-400 text-blue-800{% endif %} animate-slide-down">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} text-lg mr-2"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium">{{ message }}</p>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <button onclick="this.closest('.rounded-lg').remove()" class="inline-flex text-gray-600 hover:text-gray-900 transition-colors focus:outline-none">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% if user.is_authenticated %}
+    <footer class="bg-gray-800 text-white mt-0">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left">
+                    <p>&copy; 2025 Egg Fertility Detector. All rights reserved.</p>
+                </div>
+                <div class="text-center md:text-right mt-4 md:mt-0">
+                    <p class="text-gray-300">Powered by AI and Django</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // User dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const userMenuButton = document.getElementById('userMenuButton');
+            const userDropdown = document.getElementById('userDropdown');
+            
+            if (userMenuButton && userDropdown) {
+                // Toggle dropdown on click
+                userMenuButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('hidden');
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!userMenuButton.contains(e.target) && !userDropdown.contains(e.target)) {
+                        userDropdown.classList.add('hidden');
+                    }
+                });
+                
+                // Close dropdown on escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        userDropdown.classList.add('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

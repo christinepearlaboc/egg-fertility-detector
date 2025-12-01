@@ -1,0 +1,286 @@
+{% extends 'detection/base.html' %}
+
+{% block content %}
+
+    <section class="bg-gradient-to-r from-teal-600 via-cyan-500 to-blue-500 py-6 md:py-8 shadow-2xl">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-12 h-12 md:w-14 md:h-14 bg-white bg-opacity-40 backdrop-blur rounded-full mb-3 shadow-lg border-2 border-cyan-100">
+                    <span class="text-2xl md:text-3xl">🥚</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white mb-1 drop-shadow-xl tracking-tight">
+                    Egg Fertility Detection System
+                </h1>
+                <p class="text-sm md:text-base text-cyan-50 font-medium drop-shadow">AI-powered fertility analysis for accurate results</p>
+            </div>
+        </div>
+    </section>
+
+<section class="py-8 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 lg:px-16">
+        <!-- Session Counters -->
+        <div class="bg-gradient-to-br from-white via-cyan-50 to-blue-50 rounded-2xl md:rounded-3xl shadow-xl overflow-hidden border-0 mb-6 md:mb-8">
+            <div class="bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-500 text-white px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 md:py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-t-2xl shadow-md gap-2 sm:gap-0">
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-bar text-base sm:text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-sm sm:text-base md:text-lg font-bold">
+                        Current Batch Analytics
+                    </h2>
+                </div>
+                    <div class="flex space-x-2 w-full sm:w-auto">
+                    <form method="post" action="{% url 'detection:home' %}" class="inline flex-1 sm:flex-initial">
+                        {% csrf_token %}
+                        <button type="submit" name="save_batch" class="w-full sm:w-auto bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" {% if session_total == 0 %}disabled{% endif %}>
+                            <i class="fas fa-save mr-1 sm:mr-1.5"></i> <span class="hidden sm:inline">Save </span>Batch
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'detection:home' %}" class="inline flex-1 sm:flex-initial">
+                        {% csrf_token %}
+                        <button type="submit" name="reset_counters" class="w-full sm:w-auto bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" {% if session_total == 0 %}disabled{% endif %}>
+                            <i class="fas fa-redo mr-1 sm:mr-1.5"></i> Reset
+                        </button>
+                    </form>
+                    </div>
+                </div>
+                
+            <div class="p-3 sm:p-4 md:p-4 grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+                <div class="group bg-gradient-to-br from-blue-50 to-cyan-100 rounded-xl p-3 sm:p-4 border border-blue-200 hover:border-blue-400 transition-all hover:shadow-lg text-center relative overflow-hidden">
+                    <div class="absolute top-2 right-2 text-blue-200 text-xl sm:text-2xl opacity-50">🥚</div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-600 mb-1">Total Eggs</div>
+                    <div class="text-3xl sm:text-4xl font-bold text-blue-700">{{ session_total }}</div>
+                </div>
+                <div class="group bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl p-3 sm:p-4 border border-emerald-200 hover:border-emerald-400 transition-all hover:shadow-lg text-center relative overflow-hidden">
+                    <div class="absolute top-2 right-2 text-emerald-200 text-xl sm:text-2xl opacity-50">✓</div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-600 mb-1">Fertile</div>
+                    <div class="text-3xl sm:text-4xl font-bold text-emerald-700">{{ session_fertile }}</div>
+                </div>
+                <div class="group bg-gradient-to-br from-red-50 to-rose-100 rounded-xl p-3 sm:p-4 border border-rose-200 hover:border-rose-400 transition-all hover:shadow-lg text-center relative overflow-hidden">
+                    <div class="absolute top-2 right-2 text-rose-200 text-xl sm:text-2xl opacity-50">✕</div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-600 mb-1">Infertile</div>
+                    <div class="text-3xl sm:text-4xl font-bold text-rose-700">{{ session_infertile }}</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:gap-8 px-0 sm:px-12 md:px-24 lg:px-48 xl:px-96">
+            <div class="bg-gradient-to-br from-white via-teal-50 to-cyan-50 rounded-2xl shadow-xl overflow-hidden border-0">
+                <div class="bg-gradient-to-r from-teal-500 via-cyan-500 to-teal-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-2xl shadow-md">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-5 h-5 sm:w-6 sm:h-6 bg-white bg-opacity-20 rounded flex items-center justify-center">
+                            <i class="fas fa-cloud-upload-alt text-xs sm:text-xs"></i>
+                        </div>
+                        <h2 class="text-xs sm:text-sm font-bold">
+                            Upload & Analyze
+                        </h2>
+                    </div>
+                </div>
+                <div class="p-4 sm:p-5">
+                    <form method="post" action="{% url 'detection:home' %}" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <div class="border-2 border-dashed border-teal-400 rounded-xl p-8 text-center hover:border-teal-500 hover:bg-teal-50 transition-all duration-300 cursor-pointer relative group bg-gradient-to-br from-slate-700 to-gray-800" id="uploadArea">
+                                <div class="inline-flex items-center justify-center w-12 h-12 bg-teal-500 rounded-lg mb-3 group-hover:scale-110 transition-transform shadow-md">
+                                    <i class="fas fa-image text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-base font-semibold text-white mb-1">Drop image or click to upload</h3>
+                                <p class="text-xs text-gray-300">JPG, JPEG, PNG (Max: 10MB)</p>
+                                
+                                <input type="file" id="imageInput" name="image" accept="image/*" required 
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            </div>
+                        </div>
+                        
+                        <div id="imagePreview" class="mb-4 hidden">
+                            <div class="relative">
+                                <img id="previewImg" src="" alt="Preview" class="w-full h-32 object-cover rounded-lg shadow-sm">
+                                <button type="button" onclick="clearPreview()" class="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-2.5 px-4 rounded-lg font-semibold text-sm hover:from-teal-600 hover:to-cyan-600 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center space-x-2 shadow-md hover:shadow-lg disabled:transform-none" id="submitBtn" disabled>
+                            <i class="fas fa-search text-lg"></i>
+                            <span>Analyze Fertility</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-white via-emerald-50 to-teal-50 rounded-2xl shadow-xl overflow-hidden border-0">
+                <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-t-2xl shadow-md">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-5 h-5 sm:w-6 sm:h-6 bg-white bg-opacity-20 rounded flex items-center justify-center">
+                            <i class="fas fa-chart-line text-xs sm:text-xs"></i>
+                        </div>
+                        <h2 class="text-xs sm:text-sm font-bold">
+                            Analysis Results
+                        </h2>
+                    </div>
+                </div>
+                <div class="p-4 sm:p-5">
+                    
+                    {% if error %}
+                        <div class="p-4 mb-6 bg-red-100 border-l-4 border-red-500 text-red-700 rounded">
+                            <p class="font-bold">Analysis Failed:</p>
+                            <p>{{ error }}</p>
+                        </div>
+                    {% elif result %}
+                        <!-- Uploaded Image Preview -->
+                        {% if result.image %}
+                        <div class="mb-4">
+                            <img src="{{ result.image.image.url }}" alt="Analyzed Egg" class="w-full h-40 object-cover rounded-lg shadow-md">
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Result Display -->
+                        {% with is_fertile=result.fertile %}
+                        <div class="mb-4 p-4 rounded-xl text-center 
+                                    {% if is_fertile %}bg-gradient-to-br from-green-50 to-emerald-100 border border-green-500 text-green-900{% else %}bg-gradient-to-br from-red-50 to-rose-100 border border-red-500 text-red-900{% endif %}">
+                            
+                            <h3 class="text-base font-bold mb-2">
+                                <i class="fas {% if is_fertile %}fa-check-circle{% else %}fa-times-circle{% endif %} mr-1"></i>
+                                FERTILITY STATUS
+                            </h3>
+                            
+                            <p class="text-2xl font-extrabold mb-1">
+                                {% if is_fertile %}
+                                    ✅ Fertile
+                                {% else %}
+                                    ❌ Infertile
+                                {% endif %}
+                            </p>
+                            
+                            <p class="text-sm text-gray-600 mt-3">
+                                Confidence: {{ result.confidence|floatformat:2 }}%
+                            </p>
+                            <p class="text-xs text-gray-500 mt-2">{{ result.status }}</p>
+                        </div>
+                        {% endwith %}
+                    {% else %}
+                        <div class="flex flex-col items-center justify-center text-gray-400 py-8 bg-gradient-to-br from-slate-700 to-gray-800 rounded-lg">
+                            <div class="text-center mb-4">
+                                <i class="fas fa-microscope text-3xl mb-2 opacity-50 text-teal-400"></i>
+                                <p class="text-sm text-gray-300">Upload an image to begin analysis</p>
+                            </div>
+                            <div class="w-full pt-4 border-t border-gray-600 text-center">
+                                <i class="fas fa-chart-bar text-2xl text-yellow-500 mb-2"></i>
+                                <h3 class="text-sm font-medium text-white mb-1">No past analyses</h3>
+                                <p class="text-xs text-gray-400">Your history will appear here</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 🚨 NOTE: The functions rely on the input being named 'imageInput'
+function clearPreview() {
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const imageInput = document.getElementById('imageInput'); 
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (imagePreview) imagePreview.classList.add('hidden');
+    if (previewImg) previewImg.src = '';
+    if (imageInput) imageInput.value = ''; // Clears the file input value
+    if (submitBtn) submitBtn.disabled = true;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const imageInput = document.getElementById('imageInput'); // Target the new ID
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
+
+    if (!uploadArea || !imageInput) return;
+
+    // Click to upload
+    uploadArea.addEventListener('click', function(e) {
+        if (e.target.id !== 'imageInput' && !e.target.closest('#imageInput')) {
+            imageInput.click();
+        }
+    });
+
+    // File input change
+    imageInput.addEventListener('change', function(e) {
+        handleFiles(e.target.files);
+    });
+
+    // Drag and drop events (remain the same)
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('border-blue-500', 'bg-blue-50');
+        uploadArea.classList.remove('border-gray-300');
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('border-blue-500', 'bg-blue-50');
+        uploadArea.classList.add('border-gray-300');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('border-blue-500', 'bg-blue-50');
+        uploadArea.classList.add('border-gray-300');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            handleFiles(files);
+        }
+    });
+
+    // Handle file selection
+    function handleFiles(files) {
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+                // Ensure file size check is implemented here if needed
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (previewImg && imagePreview) {
+                        previewImg.src = e.target.result;
+                        imagePreview.classList.remove('hidden');
+                    }
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Please select a valid image file.');
+            }
+        }
+    }
+
+    // Form submission UI update
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', function(e) {
+            // Only update the button if a file is actually selected
+            if (!imageInput.files || imageInput.files.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            
+            const submitBtn = uploadForm.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+                submitBtn.disabled = true;
+            }
+        });
+    }
+});
+ </script>
+{% endblock %}

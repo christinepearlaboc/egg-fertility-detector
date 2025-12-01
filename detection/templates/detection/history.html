@@ -23,7 +23,7 @@
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
                 {% for batch in batches %}
-                <div class="bg-gradient-to-br from-white to-gray-50 rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-6 md:p-8 hover:shadow-2xl transition-all transform hover:scale-105 border-2 border-teal-100">
+                <div class="bg-gradient-to-br from-white to-gray-50 rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-6 md:p-8 hover:shadow-2xl transition-all transform hover:scale-105 border-2 border-teal-100 batch-card-{{ forloop.counter }}">
                     <div class="flex items-center justify-between mb-3 sm:mb-4">
                         <div class="text-xs sm:text-sm text-gray-500">
                             <i class="fas fa-calendar mr-1"></i>
@@ -50,7 +50,7 @@
                         <div class="text-xs sm:text-sm font-bold text-gray-600 mb-2">Success Rate</div>
                         <div class="relative">
                             <div class="bg-gray-200 rounded-full h-3 sm:h-4 overflow-hidden">
-                                <div class="bg-gradient-to-r from-green-400 to-green-600 h-full rounded-full transition-all duration-1000" style="width: {% widthratio batch.fertile_count batch.total_eggs 100 %}%"></div>
+                                <div class="bg-gradient-to-r from-green-400 to-green-600 h-full rounded-full transition-all duration-1000" data-width="{% widthratio batch.fertile_count batch.total_eggs 100 %}"></div>
                             </div>
                             <span class="text-xl sm:text-2xl font-extrabold text-green-600 mt-2 inline-block">
                                 {% widthratio batch.fertile_count batch.total_eggs 100 %}%
@@ -179,6 +179,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     statElements.forEach(el => observer.observe(el));
+    
+    // Set progress bar widths
+    document.querySelectorAll('.bg-gradient-to-r[data-width]').forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+    });
 });
 </script>
 
